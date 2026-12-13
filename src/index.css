@@ -488,6 +488,137 @@ button.favorite.active {
   opacity: 0.8;
 }
 
+/* ===== Reaction Game ===== */
+.reaction-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 260px;
+  margin-bottom: 18px;
+  border-radius: 20px;
+  background: var(--board);
+  box-shadow: var(--shadow);
+  color: #fff;
+  user-select: none;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+.reaction-field:hover {
+  transform: none;
+  background: var(--board-2);
+}
+
+.reaction-field.is-waiting,
+.reaction-field.is-waiting:hover {
+  background: var(--accent-dark);
+}
+
+.reaction-field.is-ready,
+.reaction-field.is-ready:hover {
+  background: var(--mint);
+}
+
+.reaction-field.is-early,
+.reaction-field.is-early:hover {
+  background: #8a2b1a;
+}
+
+.reaction-field:active {
+  transform: scale(0.99);
+}
+
+.reaction-title {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.reaction-hint {
+  opacity: 0.75;
+}
+
+.reaction-stats {
+  margin-bottom: 18px;
+}
+
+.reaction-history {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.reaction-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.reaction-history-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.reaction-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reaction-list li {
+  display: grid;
+  grid-template-columns: 90px 1fr 80px 70px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.reaction-list li.is-best {
+  border-color: var(--gold);
+  background: #fff8e6;
+}
+
+.reaction-round {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.reaction-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: #efe8dc;
+  overflow: hidden;
+}
+
+.reaction-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.reaction-list b {
+  text-align: right;
+}
+
+.reaction-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
 /* ===== Адаптив ===== */
 @media (max-width: 720px) {
   .navbar {

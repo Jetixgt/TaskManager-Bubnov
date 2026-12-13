@@ -22,6 +22,7 @@ function Navbar() {
                     Скрытые <span className="nav-count">{hiddenTasks.length}</span>
                 </NavLink>
                 <NavLink to="/stats">Статистика</NavLink>
+                <NavLink to="/reaction">Игра</NavLink>
             </div>
         </nav>
     );
