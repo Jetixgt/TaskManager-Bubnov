@@ -12,15 +12,26 @@ export function TaskProvider({ children }) {
         localStorage.setItem('tasks', JSON.stringify(tasks));
     }, [tasks]);
 
-    function addTask(title, priority) {
+    // deadline — срок в формате "ГГГГ-ММ-ДД" или пустая строка
+    function addTask(title, priority, deadline = "") {
         const newTask = {
             id: Date.now(),
             title,
             priority,
+            deadline,
             completed: false,
             hidden: false
         };
         setTasks([...tasks, newTask]);
+    }
+    function updateDeadline(id, deadline) {
+        setTasks(tasks.map(task =>
+            task.id === id ? { ...task, deadline } : task
+        ));
+    }
+    // удаляем все выполненные задачи из общего списка
+    function clearCompleted() {
+        setTasks(tasks.filter(task => task.hidden || !task.completed));
     }
     function deleteTask(id) {
         setTasks(tasks.filter(task => task.id !== id));
@@ -63,6 +74,8 @@ export function TaskProvider({ children }) {
                 deleteTask,
                 toggleTask,
                 updateTask,
+                updateDeadline,
+                clearCompleted,
                 hideTask,
                 unhideTask
             }}>

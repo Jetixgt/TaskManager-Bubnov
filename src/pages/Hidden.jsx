@@ -7,7 +7,6 @@ function Hidden() {
     return (
         <main className="container">
             <header className="page-head">
-                <p className="page-kicker">Архив</p>
                 <h1>Скрытые задачи</h1>
                 <p className="page-note">
                     Здесь лежат задачи, которые ты убрал из общего списка.

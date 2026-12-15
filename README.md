@@ -1,16 +1,24 @@
-# React + Vite
+# Дедлайн — планер учёбы
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Менеджер задач на React для студента: задачи со сроками, неделя на одном экране и мини-игра на реакцию.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- задачи с приоритетом и сроком; метки «просрочено на 2 дня», «сегодня», «завтра», «через 3 дня»;
+- список сгруппирован по срокам: просрочено, сегодня, завтра, на этой неделе, позже, без срока, выполнено;
+- полоса недели: сколько задач на каждый из 7 дней, клик по дню оставляет только его задачи;
+- поиск по названию в реальном времени, фильтр по статусу и сортировка (по сроку, приоритету, названию, новизне);
+- прогресс выполнения и кнопка «Очистить выполненные» с подтверждением;
+- избранное, скрытые задачи, статистика (включая просроченные);
+- Reaction Game: лучший, последний и средний результат, история раундов.
 
-## React Compiler
+Данные хранятся в `localStorage`, состояние раздаётся через Context API, страницы — через react-router.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Сборка: `npm run build`, просмотр сборки: `npm run preview`.

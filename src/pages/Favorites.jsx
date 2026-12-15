@@ -11,7 +11,6 @@ function Favorites() {
     return (
         <main className="container">
             <header className="page-head">
-                <p className="page-kicker">Важное</p>
                 <h1>Избранные задачи</h1>
                 <p className="page-note">
                     Отмечай задачи звёздочкой ☆ на главной, и они появятся здесь.
