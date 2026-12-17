@@ -12,12 +12,15 @@ export function TaskProvider({ children }) {
         localStorage.setItem('tasks', JSON.stringify(tasks));
     }, [tasks]);
 
-    function addTask(title, priority) {
+    // dueDate — строка "ГГГГ-ММ-ДД" из поля даты или null, если срока нет
+    function addTask(title, priority, dueDate = null) {
         const newTask = {
             id: Date.now(),
             title,
             priority,
+            dueDate: dueDate || null,
             completed: false,
+            completedAt: null,
             hidden: false
         };
         setTasks([...tasks, newTask]);
@@ -25,16 +28,22 @@ export function TaskProvider({ children }) {
     function deleteTask(id) {
         setTasks(tasks.filter(task => task.id !== id));
     }
+    // запоминаем, когда задачу выполнили, — для графика на странице статистики
     function toggleTask(id) {
         setTasks(tasks.map(task =>
             task.id === id
-                ? { ...task, completed: !task.completed }
+                ? {
+                    ...task,
+                    completed: !task.completed,
+                    completedAt: task.completed ? null : Date.now()
+                }
                 : task
         ));
     }
-    function updateTask(id, newTitle) {
+    // changes: { title, priority, dueDate } — меняем только переданные поля
+    function updateTask(id, changes) {
         setTasks(tasks.map(task =>
-            task.id === id ? { ...task, title: newTitle } : task
+            task.id === id ? { ...task, ...changes } : task
         ));
     }
     // скрытая задача пропадает из общего списка, но не удаляется
@@ -71,6 +80,8 @@ export function TaskProvider({ children }) {
     );
 }
 
+// хук живёт рядом с провайдером — так принято для контекста
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTasks() {
     return useContext(TaskContext);
 }

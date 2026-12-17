@@ -1,33 +1,49 @@
 import { useState } from "react";
 import { useTasks } from "../context/TaskContext";
+import { PRIORITIES } from "../utils/tasks";
 
-function TaskForm(
-    // { addTask } 
-) {
+function TaskForm() {
     const { addTask } = useTasks();
     const [title, setTitle] = useState('');
     const [priority, setPriority] = useState('Средний');
+    const [dueDate, setDueDate] = useState('');
+
     function handleSubmit(e) {
         e.preventDefault();
         if (title.trim() === '') return;
-        addTask(title, priority);
+        addTask(title.trim(), priority, dueDate);
         setTitle('');
-        setPriority('Средний')
+        setPriority('Средний');
+        setDueDate('');
     }
 
     return (
         <form onSubmit={handleSubmit} className="task-form">
             <input
+                className="task-form-title"
                 type="text"
-                placeholder="Какая новая задача?"
+                aria-label="Название задачи"
+                placeholder="Что нужно сделать?"
                 value={title}
                 onChange={e => setTitle(e.target.value)} />
-            <select value={priority} onChange={e => setPriority(e.target.value)}>
-                <option value="Низкий">Низкий</option>
-                <option value="Средний">Средний</option>
-                <option value="Высокий">Высокий</option>
-            </select>
-            <button type="submit">Добавить</button>
+            <div className="task-form-row">
+                <label className="field">
+                    <span>Приоритет</span>
+                    <select value={priority} onChange={e => setPriority(e.target.value)}>
+                        {PRIORITIES.map(item => (
+                            <option key={item} value={item}>{item}</option>
+                        ))}
+                    </select>
+                </label>
+                <label className="field">
+                    <span>Срок</span>
+                    <input
+                        type="date"
+                        value={dueDate}
+                        onChange={e => setDueDate(e.target.value)} />
+                </label>
+                <button type="submit" className="primary">Добавить задачу</button>
+            </div>
         </form>
     )
 }

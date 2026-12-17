@@ -75,8 +75,7 @@ function ReactionGame() {
     return (
         <main className="container">
             <header className="page-head">
-                <p className="page-kicker">Мини-игра</p>
-                <h1>Reaction Game</h1>
+                <h1>Игра на реакцию</h1>
                 <p className="page-note">
                     Проверь скорость реакции: дождись зелёного поля и кликни. Все раунды сохраняются.
                 </p>

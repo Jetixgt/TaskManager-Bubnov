@@ -11,15 +11,14 @@ function Favorites() {
     return (
         <main className="container">
             <header className="page-head">
-                <p className="page-kicker">Важное</p>
                 <h1>Избранные задачи</h1>
                 <p className="page-note">
-                    Отмечай задачи звёздочкой ☆ на главной, и они появятся здесь.
+                    Отмечай важные задачи звёздочкой на главной, и они соберутся здесь.
                 </p>
             </header>
             <TaskList
                 tasks={favoriteTasks}
-                emptyText="В избранном пока пусто."
+                emptyText="В избранном пока пусто. Нажми ☆ у задачи на главной, чтобы добавить её сюда."
             />
         </main>
     );

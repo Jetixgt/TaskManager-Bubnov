@@ -45,6 +45,8 @@ export function FavoritesProvider({ children }) {
     );
 }
 
+// хук живёт рядом с провайдером — так принято для контекста
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFavorites() {
     return useContext(FavoritesContext);
 }

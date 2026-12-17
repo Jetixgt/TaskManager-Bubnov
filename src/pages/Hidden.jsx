@@ -7,16 +7,15 @@ function Hidden() {
     return (
         <main className="container">
             <header className="page-head">
-                <p className="page-kicker">Архив</p>
                 <h1>Скрытые задачи</h1>
                 <p className="page-note">
-                    Здесь лежат задачи, которые ты убрал из общего списка.
-                    Нажми «Вернуть», чтобы задача снова появилась на главной.
+                    Задачи, убранные из общего списка, лежат здесь.
+                    Нажми «Вернуть в список», чтобы задача снова появилась на главной.
                 </p>
             </header>
             <TaskList
                 tasks={hiddenTasks}
-                emptyText="Скрытых задач нет — все задачи в общем списке."
+                emptyText="Скрытых задач нет, все задачи в общем списке."
             />
         </main>
     );

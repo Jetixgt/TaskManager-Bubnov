@@ -10,8 +10,8 @@ function Navbar() {
     return (
         <nav className="navbar">
             <NavLink to="/" className="brand">
-                <span className="brand-mark">✓</span>
-                Task<b>Board</b>
+                <span className="brand-mark" aria-hidden="true" />
+                TaskBoard
             </NavLink>
             <div className="nav-links">
                 <NavLink to="/" end>Главная</NavLink>
