@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { dateInWords, daysUntil, dueInfo, getStats, plural, sortTasks, toDateKey } from "./tasks";
+import {
+    TASK_GROUPS, dateInWords, daysUntil, dueInfo, getStats, groupOf, normalizeTask, plural,
+    sortTasks, toDateKey, weekStrip,
+} from "./tasks";
 
 // «сегодня» в тестах фиксированное: четверг, 17 декабря 2026
 const today = new Date(2026, 11, 17, 15, 30);
@@ -107,13 +110,85 @@ describe("sortTasks", () => {
         expect(sortTasks(list, "due").map(t => t.title)).toEqual(["d", "c", "a", "b"]);
     });
 
-    it("по приоритету: высокий, средний, низкий, внутри — как добавлены", () => {
-        expect(sortTasks(list, "priority").map(t => t.title)).toEqual(["b", "d", "c", "a"]);
+    it("по сроку: при одинаковом сроке выше более важная задача", () => {
+        const low = task({ id: 5, title: "low", priority: "Низкий", dueDate: "2026-12-18" });
+        const high = task({ id: 6, title: "high", priority: "Высокий", dueDate: "2026-12-18" });
+        expect(sortTasks([low, high], "due").map(t => t.title)).toEqual(["high", "low"]);
+    });
+
+    it("по приоритету: высокий, средний, низкий, внутри — по сроку", () => {
+        expect(sortTasks(list, "priority").map(t => t.title)).toEqual(["d", "b", "c", "a"]);
+    });
+
+    it("по названию: по алфавиту", () => {
+        const list2 = [task({ title: "яблоко" }), task({ title: "Арбуз" }), task({ title: "ёлка" })];
+        expect(sortTasks(list2, "title").map(t => t.title)).toEqual(["Арбуз", "ёлка", "яблоко"]);
+    });
+
+    it("сначала новые: по времени создания, свежие сверху", () => {
+        expect(sortTasks(list, "new").map(t => t.title)).toEqual(["d", "c", "b", "a"]);
     });
 
     it("не меняет исходный массив", () => {
         sortTasks(list, "due");
         expect(list.map(t => t.title)).toEqual(["a", "b", "c", "d"]);
+    });
+});
+
+describe("groupOf", () => {
+    it("раскладывает задачи по группам срока", () => {
+        expect(groupOf(task({ completed: true, dueDate: "2026-12-01" }), today)).toBe("done");
+        expect(groupOf(task(), today)).toBe("none");
+        expect(groupOf(task({ dueDate: "2026-12-16" }), today)).toBe("overdue");
+        expect(groupOf(task({ dueDate: "2026-12-17" }), today)).toBe("today");
+        expect(groupOf(task({ dueDate: "2026-12-18" }), today)).toBe("tomorrow");
+        expect(groupOf(task({ dueDate: "2026-12-24" }), today)).toBe("week");
+        expect(groupOf(task({ dueDate: "2026-12-25" }), today)).toBe("later");
+    });
+
+    it("у каждой группы есть заголовок, выполненные идут последними", () => {
+        expect(TASK_GROUPS.map(group => group.id)).toEqual(
+            ["overdue", "today", "tomorrow", "week", "later", "none", "done"]);
+    });
+});
+
+describe("weekStrip", () => {
+    it("показывает 7 дней с сегодняшнего и считает активные задачи на каждый", () => {
+        const strip = weekStrip([
+            task({ id: 1, dueDate: "2026-12-17" }),
+            task({ id: 2, dueDate: "2026-12-17" }),
+            task({ id: 3, dueDate: "2026-12-17", completed: true }),
+            task({ id: 4, dueDate: "2026-12-23" }),
+            task({ id: 5, dueDate: "2026-12-24" }), // уже за пределами недели
+            task({ id: 6, dueDate: "2026-12-15" }),
+            task({ id: 7, dueDate: "2026-12-10", completed: true }),
+        ], today);
+        expect(strip.days.map(day => day.key)).toEqual([
+            "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20",
+            "2026-12-21", "2026-12-22", "2026-12-23",
+        ]);
+        expect(strip.days.map(day => day.count)).toEqual([2, 0, 0, 0, 0, 0, 1]);
+        expect(strip.days[0]).toMatchObject({ day: 17, weekday: "чт" });
+        expect(strip.overdue).toBe(1);
+    });
+});
+
+describe("normalizeTask", () => {
+    it("переносит срок из старого поля deadline", () => {
+        const old = { id: 1, title: "x", priority: "Средний", completed: false, deadline: "2026-12-20" };
+        expect(normalizeTask(old)).toEqual({
+            id: 1, title: "x", priority: "Средний", completed: false,
+            hidden: false, dueDate: "2026-12-20", completedAt: null,
+        });
+    });
+
+    it("пустой deadline превращает в отсутствие срока", () => {
+        expect(normalizeTask({ id: 1, title: "x", deadline: "" }).dueDate).toBeNull();
+    });
+
+    it("не трогает задачи в новом формате", () => {
+        const fresh = task({ dueDate: "2026-12-20", completedAt: 5 });
+        expect(normalizeTask(fresh)).toEqual(fresh);
     });
 });
 

@@ -88,30 +88,100 @@ export function dueInfo(task, today = new Date()) {
 }
 
 export const sortModes = [
-    { value: "added", label: "Как добавлены" },
     { value: "due", label: "По сроку" },
     { value: "priority", label: "По приоритету" },
+    { value: "title", label: "По названию" },
+    { value: "new", label: "Сначала новые" },
+    { value: "added", label: "Как добавлены" },
 ];
+
+// задачи без срока уходят в конец
+function compareDue(a, b) {
+    if (!a.dueDate && !b.dueDate) return 0;
+    if (!a.dueDate) return 1;
+    if (!b.dueDate) return -1;
+    return a.dueDate.localeCompare(b.dueDate);
+}
+
+function comparePriority(a, b) {
+    const rank = priority => {
+        const index = PRIORITIES.indexOf(priority);
+        return index === -1 ? PRIORITIES.length : index;
+    };
+    return rank(a.priority) - rank(b.priority);
+}
+
+const comparators = {
+    due: (a, b) => compareDue(a, b) || comparePriority(a, b),
+    priority: (a, b) => comparePriority(a, b) || compareDue(a, b),
+    title: (a, b) => a.title.localeCompare(b.title, "ru"),
+    // id — это время создания задачи
+    new: (a, b) => b.id - a.id,
+};
 
 // Array.prototype.sort стабильная, поэтому при равенстве остаётся порядок добавления
 export function sortTasks(tasks, mode) {
     const list = [...tasks];
-    if (mode === "due") {
-        return list.sort((a, b) => {
-            if (!a.dueDate && !b.dueDate) return 0;
-            if (!a.dueDate) return 1;
-            if (!b.dueDate) return -1;
-            return a.dueDate.localeCompare(b.dueDate);
-        });
-    }
-    if (mode === "priority") {
-        const rank = priority => {
-            const index = PRIORITIES.indexOf(priority);
-            return index === -1 ? PRIORITIES.length : index;
+    const compare = comparators[mode];
+    return compare ? list.sort(compare) : list;
+}
+
+// Группы списка при сортировке по сроку; выполненные — в самом конце
+export const TASK_GROUPS = [
+    { id: "overdue", title: "Просрочено" },
+    { id: "today", title: "Сегодня" },
+    { id: "tomorrow", title: "Завтра" },
+    { id: "week", title: "На этой неделе" },
+    { id: "later", title: "Позже" },
+    { id: "none", title: "Без срока" },
+    { id: "done", title: "Выполнено" },
+];
+
+export function groupOf(task, today = new Date()) {
+    if (task.completed) return "done";
+    const days = daysUntil(task.dueDate, today);
+    if (days === null) return "none";
+    if (days < 0) return "overdue";
+    if (days === 0) return "today";
+    if (days === 1) return "tomorrow";
+    if (days <= 7) return "week";
+    return "later";
+}
+
+// Полоса недели: 7 дней с сегодняшнего и число активных задач на каждый день
+export function weekStrip(tasks, today = new Date()) {
+    const start = startOfDay(today);
+    const active = tasks.filter(task => !task.completed && task.dueDate);
+    const days = Array.from({ length: 7 }, (_, i) => {
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const key = toDateKey(date);
+        return {
+            key,
+            day: date.getDate(),
+            weekday: shortWeekday.format(date),
+            count: active.filter(task => task.dueDate === key).length,
         };
-        return list.sort((a, b) => rank(a.priority) - rank(b.priority));
+    });
+    const overdue = active.filter(task => task.dueDate < days[0].key).length;
+    return { days, overdue };
+}
+
+export function formatShortDate(dateKey) {
+    return shortDate.format(parseDateKey(dateKey));
+}
+
+// Задачи из прошлой версии хранили срок в поле deadline ("" — без срока)
+export function normalizeTask(task) {
+    if (!("deadline" in task) && "dueDate" in task && "completedAt" in task && "hidden" in task) {
+        return task;
     }
-    return list;
+    const { deadline, ...rest } = task;
+    return {
+        ...rest,
+        hidden: rest.hidden ?? false,
+        dueDate: rest.dueDate ?? (deadline || null),
+        completedAt: rest.completedAt ?? null,
+    };
 }
 
 export const gradeNames = {

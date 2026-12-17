@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTasks } from "../context/TaskContext";
-import { PRIORITIES } from "../utils/tasks";
+import { PRIORITIES, toDateKey } from "../utils/tasks";
 
 function TaskForm() {
     const { addTask } = useTasks();
@@ -39,10 +39,13 @@ function TaskForm() {
                     <span>Срок</span>
                     <input
                         type="date"
+                        min={toDateKey(new Date())}
                         value={dueDate}
                         onChange={e => setDueDate(e.target.value)} />
                 </label>
-                <button type="submit" className="primary">Добавить задачу</button>
+                <button type="submit" className="primary" disabled={title.trim() === ''}>
+                    Добавить задачу
+                </button>
             </div>
         </form>
     )

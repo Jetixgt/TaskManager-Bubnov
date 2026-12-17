@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { normalizeTask } from "../utils/tasks";
 
 const TaskContext = createContext();
 
 export function TaskProvider({ children }) {
     const [tasks, setTasks] = useState(() => {
         const saved = localStorage.getItem('tasks');
-        return saved ? JSON.parse(saved) : [];
+        // normalizeTask переносит сроки из прошлой версии (поле deadline)
+        return saved ? JSON.parse(saved).map(normalizeTask) : [];
     })
 
     useEffect(() => {
@@ -27,6 +29,10 @@ export function TaskProvider({ children }) {
     }
     function deleteTask(id) {
         setTasks(tasks.filter(task => task.id !== id));
+    }
+    // удаляем все выполненные задачи из общего списка (скрытые не трогаем)
+    function clearCompleted() {
+        setTasks(tasks.filter(task => task.hidden || !task.completed));
     }
     // запоминаем, когда задачу выполнили, — для графика на странице статистики
     function toggleTask(id) {
@@ -70,6 +76,7 @@ export function TaskProvider({ children }) {
                 hiddenTasks,
                 addTask,
                 deleteTask,
+                clearCompleted,
                 toggleTask,
                 updateTask,
                 hideTask,

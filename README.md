@@ -1,16 +1,25 @@
-# React + Vite
+# Дедлайн — планер учёбы
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Менеджер задач на React для студента: задачи со сроками, неделя на одном экране, статистика и мини-игра на реакцию. Оформлен как школьная тетрадь: клетка, синяя ручка, красные поля.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- задачи с приоритетом и сроком; метки «просрочено на 2 дня», «сегодня», «завтра», «через 3 дня»;
+- при сортировке по сроку список сгруппирован: просрочено, сегодня, завтра, на этой неделе, позже, без срока, выполнено;
+- полоса недели: сколько задач на каждый из 7 дней, клик по дню оставляет только его задачи;
+- поиск по названию в реальном времени, фильтр по статусу и сортировка (по сроку, приоритету, названию, новизне, порядку добавления);
+- редактирование названия, приоритета и срока; прогресс выполнения и кнопка «Очистить выполненные» с подтверждением;
+- избранное и скрытые задачи;
+- статистика: процент выполнения с «оценкой» на полях, сроки активных задач, прогресс по приоритетам, график выполненного за неделю;
+- игра на реакцию: лучший, последний и средний результат, история раундов.
 
-## React Compiler
+Данные хранятся в `localStorage`, состояние раздаётся через Context API, страницы — через react-router. Задачи из прошлой версии (поле `deadline`) переносятся автоматически.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Тесты: `npm test`, сборка: `npm run build`, просмотр сборки: `npm run preview`.
